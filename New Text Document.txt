@@ -1,0 +1,307 @@
+import os, zipfile, shutil, textwrap
+
+base = "/mnt/data/sinhale_maha_wanshaya_site_v2"
+os.makedirs(os.path.join(base, "assets"), exist_ok=True)
+
+# Keep the previously uploaded page screenshot as a branding reference.
+src = "/mnt/data/2837E585-2894-455C-8407-379CE63856F9.jpeg"
+if os.path.exists(src):
+    shutil.copy2(src, os.path.join(base, "assets", "page-reference.jpg"))
+
+html = r'''<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0907">
+  <meta name="description" content="සිංහලේ මහා වංශය — අතීතයේ වළ දමා ඇති අපේ හෙළයේ සත්‍ය ඉතිහාසය.">
+  <title>සිංහලේ මහා වංශය</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#">
+      <div class="brand-mark">ශ්‍රී</div>
+      <div>
+        <div class="brand-name">සිංහලේ මහා වංශය</div>
+        <div class="brand-sub">ඉතිහාසය • උරුමය • පුරාවිද්‍යාව</div>
+      </div>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="searchToggle">⌕</button>
+      <button class="profile-btn" id="profileBtn">පැතිකඩ</button>
+    </div>
+  </header>
+
+  <div class="searchbar" id="searchbar">
+    <input id="searchInput" type="search" placeholder="රජෙක්, ස්ථානයක්, ලිපියක් සොයන්න...">
+    <button id="clearSearch">×</button>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">SINHALE MAHA WANSHAYA</span>
+        <h1>අතීතයේ වළ දමා ඇති<br><span>අපේ හෙළයේ සත්‍ය ඉතිහාසය.</span></h1>
+        <p>ශ්‍රී ලංකාවේ ඉතිහාසය, පුරාවිද්‍යාව, පැරණි රාජධානි, රජවරුන්, ශිලා ලේඛන සහ සංස්කෘතික උරුමය ගැන කතා කරන අපේම ඩිජිටල් අවකාශය.</p>
+        <div class="hero-buttons">
+          <a href="#feed" class="gold-btn">ඉතිහාසය ගවේෂණය කරන්න →</a>
+          <button class="ghost-btn" id="aboutBtn">අප ගැන</button>
+        </div>
+      </div>
+      <div class="hero-seal">
+        <div class="seal-ring">
+          <div class="lion">සිංහ</div>
+          <div class="seal-text">සිංහලේ<br>මහා වංශය</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div><strong>113K+</strong><span>Facebook ප්‍රජාව</span></div>
+      <div><strong>∞</strong><span>ඉතිහාස කතා</span></div>
+      <div><strong>2500+</strong><span>වසරක උරුමය</span></div>
+      <div><strong>🇱🇰</strong><span>අපේ ශ්‍රී ලංකාව</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><span class="eyebrow">EXPLORE</span><h2>ඉතිහාසය ගවේෂණය කරන්න</h2></div>
+        <button class="text-btn" id="allCategories">සියල්ල →</button>
+      </div>
+      <div class="category-grid">
+        <button class="category-card active" data-filter="all"><span>🏛️</span><b>සියල්ල</b><small>සියලුම කතා</small></button>
+        <button class="category-card" data-filter="kings"><span>👑</span><b>රජවරු</b><small>හෙළයේ රාජවරු</small></button>
+        <button class="category-card" data-filter="places"><span>🗿</span><b>පුරාවිද්‍යාව</b><small>ඓතිහාසික ස්ථාන</small></button>
+        <button class="category-card" data-filter="inscriptions"><span>📜</span><b>ශිලා ලේඛන</b><small>ගල් මත ලියූ ඉතිහාසය</small></button>
+        <button class="category-card" data-filter="legends"><span>🔱</span><b>ජනප්‍රවාද</b><small>පැරණි ජනකතා</small></button>
+        <button class="category-card" data-filter="culture"><span>🌿</span><b>සංස්කෘතිය</b><small>අපේ පැරණි උරුමය</small></button>
+      </div>
+    </section>
+
+    <!-- CREATE / UPLOAD POST -->
+    <section class="section" id="create">
+      <div class="section-head">
+        <div><span class="eyebrow">CREATE A POST</span><h2>ඔබේ ඉතිහාස කතාව බෙදාගන්න</h2></div>
+      </div>
+      <div class="composer">
+        <div class="composer-head">
+          <div class="avatar">🇱🇰</div>
+          <div>
+            <b>සිංහලේ මහා වංශය</b>
+            <small>නව ඡායාරූපයක් හෝ වීඩියෝවක් එක් කරන්න</small>
+          </div>
+        </div>
+        <textarea id="postText" placeholder="ඔබේ ඉතිහාස කතාව මෙතැන ලියන්න..."></textarea>
+        <div id="mediaPreview" class="media-preview hidden"></div>
+        <div class="composer-actions">
+          <label class="upload-btn">📷 ඡායාරූප / වීඩියෝ
+            <input id="mediaInput" type="file" accept="image/*,video/*" multiple hidden>
+          </label>
+          <select id="postCategory">
+            <option value="places">පුරාවිද්‍යාව</option>
+            <option value="kings">රජවරු</option>
+            <option value="inscriptions">ශිලා ලේඛන</option>
+            <option value="legends">ජනප්‍රවාද</option>
+            <option value="culture">සංස්කෘතිය</option>
+          </select>
+          <button class="gold-btn" id="publishBtn">පළ කරන්න</button>
+        </div>
+        <div class="upload-note">Demo mode: ඔබ තෝරන photo/video එක browser එක තුළම preview කර post එකට එක් වේ. Database/online storage එකක් තව සම්බන්ධ කර නැත.</div>
+      </div>
+    </section>
+
+    <section class="section" id="feed">
+      <div class="section-head">
+        <div><span class="eyebrow">THE FEED</span><h2>මහා වංශයේ කතා</h2></div>
+        <span class="live-dot">● LIVE FEED</span>
+      </div>
+      <div class="feed" id="feedList">
+        <article class="post" data-category="kings">
+          <div class="post-top"><div class="avatar">👑</div><div><b>සිංහලේ මහා වංශය</b><small>පැය 2කට පෙර • රජවරු</small></div><button class="more">•••</button></div>
+          <h3>රජවරුන්ගේ යුගය ගැන ඔබ දැන සිටියාද?</h3>
+          <p>පැරණි ශ්‍රී ලංකාවේ රාජ්‍ය පාලනය, නගර නිර්මාණය සහ ජල කළමනාකරණය ගැන සාක්ෂි මත පදනම් වූ කෙටි සටහනක්.</p>
+          <div class="post-actions"><button class="like">♡ <span>1.8K</span></button><button>💬 126</button><button>↗ Share</button><button class="save">🔖</button></div>
+        </article>
+
+        <article class="post" data-category="places">
+          <div class="post-top"><div class="avatar">🏛️</div><div><b>සිංහලේ මහා වංශය</b><small>ඊයේ • පුරාවිද්‍යාව</small></div><button class="more">•••</button></div>
+          <div class="post-image"><span>ශ්‍රී ලංකා • පුරාණ උරුමය</span></div>
+          <h3>නටබුන් කියන්නේ ගල් විතරක් නොවෙයි.</h3>
+          <p>එක් ස්ථානයක් ගැන කතා කරන විට, පුරාවිද්‍යාත්මක සාක්ෂි සහ පසුව ඇති වූ ජනප්‍රවාද වෙන වෙනම හඳුනාගැනීම වැදගත්.</p>
+          <div class="post-actions"><button class="like">♡ <span>2.4K</span></button><button>💬 203</button><button>↗ Share</button><button class="save">🔖</button></div>
+        </article>
+
+        <article class="post" data-category="legends">
+          <div class="post-top"><div class="avatar">🔱</div><div><b>සිංහලේ මහා වංශය</b><small>දින 2කට පෙර • ජනප්‍රවාද</small></div><button class="more">•••</button></div>
+          <h3>රාවණා ගැන කතා — ඉතිහාසයද? ජනප්‍රවාදයද?</h3>
+          <p>රාවණා සම්බන්ධ කතා ශ්‍රී ලංකාවේ ජන සංස්කෘතිය තුළ වැදගත් ස්ථානයක් ගනී. ඒවා විමසන විට මූලාශ්‍රය සහ සාක්ෂියේ ස්වභාවය හඳුනාගැනීම වටිනවා.</p>
+          <div class="post-actions"><button class="like">♡ <span>3.1K</span></button><button>💬 418</button><button>↗ Share</button><button class="save">🔖</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section map-section" id="map">
+      <div class="map-copy">
+        <span class="eyebrow">HERITAGE MAP</span>
+        <h2>ශ්‍රී ලංකාවේ උරුමය<br><span>සිතියමකින්.</span></h2>
+        <p>අනුරාධපුරය, පොළොන්නරුව, සීගිරිය, රිටිගල සහ තවත් උරුම ස්ථාන ඉදිරියේදී interactive map එකකින් ගවේෂණය කරන්න.</p>
+        <button class="gold-btn" id="mapBtn">උරුම සිතියම</button>
+      </div>
+      <div class="map-art"><div class="island">🇱🇰</div><span class="pin p1">📍</span><span class="pin p2">📍</span><span class="pin p3">📍</span></div>
+    </section>
+
+    <section class="section community">
+      <div class="community-box">
+        <span class="eyebrow">JOIN THE ARCHIVE</span>
+        <h2>ඉතිහාසය කියවන්න විතරක් නොවෙයි.<br><span>එය රැකගන්න.</span></h2>
+        <p>පරණ ඡායාරූප, මූලාශ්‍ර, ස්ථාන සහ ඔබ දන්නා ඉතිහාස කතා ප්‍රජාව සමඟ බෙදාගන්න.</p>
+        <button class="gold-btn" id="joinBtn">ප්‍රජාවට එක්වන්න</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="active" href="#">⌂<span>මුල් පිටුව</span></a>
+    <a href="#feed">◈<span>ගවේෂණය</span></a>
+    <a href="#create">＋<span>පළ කරන්න</span></a>
+    <a href="#map">⌖<span>සිතියම</span></a>
+    <a href="#" id="navProfile">◉<span>පැතිකඩ</span></a>
+  </nav>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div><b>සිංහලේ මහා වංශය</b><br><small>අතීතයේ වළ දමා ඇති අපේ හෙළයේ සත්‍ය ඉතිහාසය</small></div>
+    <div class="footer-note">HTML • CSS • JavaScript prototype</div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
+'''
+
+css = r'''@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Cinzel:wght@500;600;700&display=swap');
+:root{--bg:#0b0907;--panel:#15110d;--panel2:#1b1510;--gold:#d8ae4a;--gold2:#f2d27b;--cream:#f4ead6;--muted:#a99d89;--line:rgba(216,174,74,.20)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--cream);font-family:"Noto Sans Sinhala",system-ui,sans-serif;line-height:1.65}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:5px 5px}.bg-glow{position:fixed;width:650px;height:650px;right:-260px;top:-260px;background:radial-gradient(circle,rgba(216,174,74,.12),transparent 65%);pointer-events:none}
+.topbar{height:78px;position:sticky;top:0;z-index:20;background:rgba(11,9,7,.90);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cream)}.brand-mark{width:43px;height:43px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-weight:800}.brand-name{font-weight:800;font-size:19px}.brand-sub{font-size:10px;color:var(--gold);letter-spacing:1px}
+.top-actions{display:flex;gap:10px}.icon-btn,.profile-btn{border:1px solid var(--line);background:transparent;color:var(--cream);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}.icon-btn{font-size:25px;padding:4px 13px}.profile-btn{background:var(--gold);color:#171006;font-weight:800}
+.searchbar{max-height:0;overflow:hidden;display:flex;gap:10px;padding:0 clamp(18px,5vw,70px);background:#100d09;transition:.25s}.searchbar.open{max-height:80px;padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.searchbar input{flex:1;background:#1a1510;border:1px solid var(--line);border-radius:12px;color:white;padding:12px 14px;font:inherit}.searchbar button{background:transparent;border:0;color:var(--muted);font-size:25px}
+main{max-width:1240px;margin:auto;padding:0 20px 100px}.hero{min-height:560px;display:flex;align-items:center;justify-content:space-between;gap:40px;padding:70px 4%;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,9,7,.98) 0%,rgba(11,9,7,.76) 45%,rgba(11,9,7,.12)),radial-gradient(circle at 78% 48%,rgba(216,174,74,.15),transparent 35%);pointer-events:none}.hero-copy,.hero-seal{position:relative;z-index:1}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2.5px;font-weight:800}
+h1{font-size:clamp(40px,6vw,74px);line-height:1.08;margin:14px 0 20px;font-weight:800}h1 span,h2 span{color:var(--gold2)}.hero-copy p{max-width:680px;color:var(--muted);font-size:17px}.hero-buttons{display:flex;gap:12px;margin-top:28px}.gold-btn,.ghost-btn,.read-btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.gold-btn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171006}.ghost-btn{background:transparent;border:1px solid var(--line);color:var(--cream)}
+.hero-seal{width:310px;height:310px;border-radius:50%;border:1px solid rgba(216,174,74,.35);display:grid;place-items:center;background:radial-gradient(circle,rgba(216,174,74,.12),rgba(15,11,8,.2) 55%,transparent 56%);box-shadow:0 0 80px rgba(216,174,74,.08)}.seal-ring{width:230px;height:230px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;text-align:center;box-shadow:inset 0 0 40px rgba(216,174,74,.10)}.lion{font-size:28px;color:var(--gold2);font-weight:800}.seal-text{font-family:Cinzel,serif;font-size:12px;color:var(--muted);letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);border-left:1px solid var(--line);margin:0 4%}.stats div{padding:24px;border-right:1px solid var(--line);text-align:center}.stats strong{display:block;color:var(--gold2);font-size:25px}.stats span{color:var(--muted);font-size:12px}
+.section{padding:70px 4% 0}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px}h2{font-size:30px;margin:6px 0 0}.text-btn{background:none;border:0;color:var(--gold2);font:inherit;cursor:pointer}.category-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.category-card{background:var(--panel);border:1px solid var(--line);color:var(--cream);border-radius:14px;padding:18px 10px;text-align:center;cursor:pointer;transition:.2s}.category-card:hover,.category-card.active{transform:translateY(-3px);border-color:var(--gold);background:var(--panel2)}.category-card span{font-size:28px;display:block}.category-card b{display:block;margin-top:6px}.category-card small{color:var(--muted);font-size:10px}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.composer-head{display:flex;gap:10px;align-items:center}.composer-head small{display:block;color:var(--muted);font-size:11px}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#231b12;border:1px solid var(--line)}.composer textarea{width:100%;min-height:100px;resize:vertical;margin:18px 0 12px;background:#100d09;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--cream);font:inherit;outline:none}.composer textarea:focus{border-color:var(--gold)}.composer-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.upload-btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--gold2);cursor:pointer;font-weight:700;background:#100d09}.composer select{background:#100d09;color:var(--cream);border:1px solid var(--line);border-radius:11px;padding:10px;font:inherit}.upload-note{color:#776f62;font-size:10px;margin-top:10px}.media-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 15px}.media-preview img,.media-preview video{width:100%;height:170px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#000}.hidden{display:none!important}
+.feed{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.post{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;transition:.2s}.post:hover{transform:translateY(-3px)}.post-top{display:flex;align-items:center;gap:10px}.post-top small{display:block;color:var(--muted);font-size:10px}.more{margin-left:auto;background:none;border:0;color:var(--muted)}.post h3{font-size:18px;line-height:1.4}.post p{font-size:13px;color:var(--muted)}.post-image{height:170px;border-radius:12px;margin:16px 0;background:linear-gradient(135deg,#3b2918,#0c0907);display:grid;place-items:center;border:1px solid var(--line);font-family:Cinzel,serif;color:var(--gold2);letter-spacing:2px}.post-media{width:100%;max-height:430px;object-fit:cover;border-radius:12px;margin:15px 0;border:1px solid var(--line);background:#000}.post-actions{display:flex;gap:13px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.post-actions button{border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:12px}.post-actions .liked{color:var(--gold2)}.post-actions .save{margin-left:auto}
+.map-section{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.map-copy p{color:var(--muted);max-width:550px}.map-art{height:390px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 50% 45%,rgba(216,174,74,.12),transparent 45%),#0f0c09;position:relative;display:grid;place-items:center}.island{font-size:130px;filter:grayscale(.7);opacity:.8}.pin{position:absolute;font-size:22px}.p1{top:25%;left:50%}.p2{top:48%;left:39%}.p3{top:66%;left:58%}
+.community{padding-bottom:30px}.community-box{padding:55px;text-align:center;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(216,174,74,.08),rgba(21,17,13,.9))}.community-box h2{font-size:36px}.community-box p{color:var(--muted);max-width:650px;margin:15px auto 25px}
+.bottom-nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(21,17,13,.94);border:1px solid var(--line);backdrop-filter:blur(18px);border-radius:20px;padding:8px 10px;display:flex;gap:4px;box-shadow:0 15px 50px rgba(0,0,0,.5)}.bottom-nav a{min-width:72px;text-align:center;text-decoration:none;color:var(--muted);padding:7px 10px;border-radius:12px;font-size:19px}.bottom-nav a span{display:block;font-size:9px}.bottom-nav a.active,.bottom-nav a:hover{color:var(--gold2);background:rgba(216,174,74,.08)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;place-items:center;z-index:50;padding:20px}.modal.show{display:grid}.modal-card{width:min(620px,100%);background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:35px;position:relative}.modal-close{position:absolute;right:15px;top:10px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer}.modal-card h2{color:var(--gold2)}.modal-card p{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:35px 7%;display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.footer-note{text-align:right}
+@media(max-width:900px){.hero{min-height:500px}.hero-seal{width:230px;height:230px}.seal-ring{width:170px;height:170px}.category-grid{grid-template-columns:repeat(3,1fr)}.feed{grid-template-columns:1fr 1fr}.map-section{grid-template-columns:1fr}}
+@media(max-width:620px){.brand-sub{display:none}.brand-name{font-size:16px}.profile-btn{display:none}main{padding:0 12px 90px}.hero{padding:55px 10px;min-height:auto}.hero-seal{display:none}h1{font-size:40px}.hero-copy p{font-size:14px}.stats{grid-template-columns:repeat(2,1fr);margin:0}.stats div{padding:17px 8px}.section{padding:50px 5px 0}.section-head{align-items:start}.section-head h2{font-size:23px}.category-grid{grid-template-columns:repeat(2,1fr)}.feed{grid-template-columns:1fr}.composer-actions .gold-btn{width:100%}.feature-art{min-height:220px}.map-art{height:280px}.community-box{padding:35px 18px}.community-box h2{font-size:27px}.bottom-nav{width:calc(100% - 18px);justify-content:space-around}.bottom-nav a{min-width:0;flex:1;padding:7px 3px}footer{display:block;padding-bottom:110px}.footer-note{text-align:left;margin-top:15px}}
+'''
+
+js = r'''const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const modal=$("#modal"), modalContent=$("#modalContent");
+function showModal(title,body){modalContent.innerHTML=`<span class="eyebrow">සිංහලේ මහා වංශය</span><h2>${title}</h2><p>${body}</p>`;modal.classList.add("show")}
+$("#modalClose").onclick=()=>modal.classList.remove("show");
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove("show")};
+
+$("#searchToggle").onclick=()=>{$("#searchbar").classList.toggle("open");if($("#searchbar").classList.contains("open"))$("#searchInput").focus()};
+$("#clearSearch").onclick=()=>{$("#searchInput").value="";filterSearch("")};
+function filterSearch(q){q=q.trim().toLowerCase();$$(".post").forEach(p=>p.classList.toggle("hidden",q&&!p.innerText.toLowerCase().includes(q)))}
+$("#searchInput").oninput=e=>filterSearch(e.target.value);
+
+$$(".category-card").forEach(btn=>btn.onclick=()=>{
+  $$(".category-card").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+  const f=btn.dataset.filter;$$(".post").forEach(p=>p.classList.toggle("hidden",f!=="all"&&p.dataset.category!==f));
+  $("#feed").scrollIntoView({behavior:"smooth"});
+});
+function wirePost(post){
+  const like=post.querySelector(".like"); if(like) like.onclick=()=>{
+    like.classList.toggle("liked");const n=like.querySelector("span");let v=parseFloat(n.textContent.replace("K",""));
+    v += like.classList.contains("liked")?.1:-.1;n.textContent=v.toFixed(1)+"K";like.firstChild.textContent=like.classList.contains("liked")?"♥ ":"♡ ";
+  };
+  const save=post.querySelector(".save");if(save)save.onclick=()=>save.textContent=save.textContent==="🔖"?"🔒":"🔖";
+}
+$$(".post").forEach(wirePost);
+
+const input=$("#mediaInput"), preview=$("#mediaPreview"), selectedFiles=[];
+input.onchange=()=>{
+  preview.innerHTML="";preview.classList.remove("hidden");selectedFiles.length=0;
+  [...input.files].forEach(file=>{
+    selectedFiles.push(file);const url=URL.createObjectURL(file);
+    if(file.type.startsWith("image/")){const img=document.createElement("img");img.src=url;img.alt=file.name;preview.appendChild(img)}
+    else if(file.type.startsWith("video/")){const v=document.createElement("video");v.src=url;v.controls=true;preview.appendChild(v)}
+  });
+};
+
+$("#publishBtn").onclick=()=>{
+  const text=$("#postText").value.trim(), category=$("#postCategory").value;
+  if(!text&&!selectedFiles.length){showModal("පළ කිරීමට දෙයක් නැහැ","පණිවිඩයක් ලියලා හෝ ඡායාරූපයක් / වීඩියෝවක් තෝරලා නැවත උත්සාහ කරන්න.");return}
+  const post=document.createElement("article");post.className="post";post.dataset.category=category;
+  post.innerHTML=`<div class="post-top"><div class="avatar">🇱🇰</div><div><b>සිංහලේ මහා වංශය</b><small>දැන් • නව පළ කිරීම</small></div><button class="more">•••</button></div>
+    ${text?`<p>${escapeHtml(text)}</p>`:""}`;
+  selectedFiles.forEach(file=>{
+    const url=URL.createObjectURL(file);
+    if(file.type.startsWith("image/")){const img=document.createElement("img");img.className="post-media";img.src=url;img.alt=file.name;post.appendChild(img)}
+    else if(file.type.startsWith("video/")){const v=document.createElement("video");v.className="post-media";v.src=url;v.controls=true;post.appendChild(v)}
+  });
+  post.insertAdjacentHTML("beforeend",`<div class="post-actions"><button class="like">♡ <span>0</span></button><button>💬 0</button><button>↗ Share</button><button class="save">🔖</button></div>`);
+  $("#feedList").prepend(post);wirePost(post);$("#postText").value="";input.value="";preview.innerHTML="";preview.classList.add("hidden");
+  showModal("පළ කිරීම සාර්ථකයි","ඔබේ demo post එක feed එකේ ඉහළට එක් කළා. සැබෑ website එකකදී මෙය server/database එකකට upload කළ යුතුයි.");
+  $("#feed").scrollIntoView({behavior:"smooth"});
+};
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+
+$("#aboutBtn").onclick=()=>showModal("සිංහලේ මහා වංශය","අතීතයේ වළ දමා ඇති අපේ හෙළයේ සත්‍ය ඉතිහාසය සොයා යන, ඉතිහාසය හා උරුමය ගැන කතා කරන ඩිජිටල් අවකාශයක් ලෙස මෙම site එක සැලසුම් කර ඇත.");
+$("#profileBtn").onclick=$("#navProfile").onclick=()=>showModal("පැතිකඩ","මෙය prototype එකකි. සම්පූර්ණ version එකේ login, profile photo, followers, posts, saved stories සහ notifications එක් කළ හැක.");
+$("#mapBtn").onclick=()=>showModal("උරුම සිතියම","ඊළඟ අදියරේදී ශ්‍රී ලංකාවේ පුරාවිද්‍යා හා උරුම ස්ථාන interactive map එකකට සම්බන්ධ කළ හැක.");
+$("#joinBtn").onclick=()=>showModal("ප්‍රජාවට එක්වන්න","සම්පූර්ණ version එකේ registration/login system එක මෙතැනට සම්බන්ධ කළ හැක.");
+$("#allCategories").onclick=()=>{$$(".category-card")[0].click()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")modal.classList.remove("show")});
+'''
+
+readme = r'''# සිංහලේ මහා වංශය — V2 Website
+
+## අලුත් දේවල්
+- නම: **සිංහලේ මහා වංශය**
+- Tagline: **අතීතයේ වළ දමා ඇති අපේ හෙළයේ සත්‍ය ඉතිහාසය.**
+- Photo upload
+- Video upload
+- Multiple media preview
+- Text post composer
+- Category selection
+- Publish-to-feed demo
+- Like / Save / Search / category filtering
+- Responsive mobile + desktop design
+- Royal dark/gold Sinhala-first design
+
+## භාවිතා කිරීම
+ZIP එක extract කර `index.html` browser එකෙන් open කරන්න.
+
+### වැදගත්
+මෙහි photo/video posting දැනට browser demo එකක්. Browser refresh කළාම posts නැතිවෙයි. Online users අතර posts share කරන්න නම් backend/database + file storage + login system එකක් සම්බන්ධ කළ යුතුයි.
+'''
+
+for name, content in [("index.html",html),("style.css",css),("script.js",js),("README.txt",readme)]:
+    with open(os.path.join(base,name),"w",encoding="utf-8") as f:f.write(content)
+
+zip_path="/mnt/data/sinhale_maha_wanshaya_website_v2.zip"
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
+    for root,dirs,files in os.walk(base):
+        for file in files:
+            full=os.path.join(root,file)
+            z.write(full,os.path.relpath(full,base))
+
+print(zip_path)
